@@ -1,3 +1,7 @@
 node_modules
 /public/build/
 /.local-tls/
+/dist/
+/.vercel/
+.env*
+.vercel

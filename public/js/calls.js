@@ -7,6 +7,7 @@ export function setupCalls(socket, byId, isReady) {
   const peers = new Map();
   let stream;
   let attempt = 0;
+  let membershipVersion = 0;
 
   function addVideo(media, muted = false) {
     const video = document.createElement('video');
@@ -92,7 +93,18 @@ export function setupCalls(socket, byId, isReady) {
     });
   });
   socket.on('call:leave', removePeer);
-  socket.on('disconnect', () => leaveCall(false));
+  socket.on('members', (members, version) => {
+    if (version <= membershipVersion) return;
+    membershipVersion = version;
+    const present = new Set(members.map(member => member.id));
+    for (const id of peers.keys()) {
+      if (!present.has(id)) removePeer(id);
+    }
+  });
+  socket.on('disconnect', () => {
+    membershipVersion = 0;
+    leaveCall(false);
+  });
   window.addEventListener('pagehide', () => leaveCall());
 
   button.addEventListener('click', async () => {

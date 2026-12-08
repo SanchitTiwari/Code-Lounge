@@ -6,11 +6,16 @@ import 'codemirror/mode/python/python';
 import 'codemirror/mode/clike/clike';
 import 'codemirror/addon/edit/matchbrackets';
 import * as Y from 'yjs';
+import { io } from 'socket.io-client';
 import { setupCalls } from './calls.js';
 
 const byId = id => document.getElementById(id);
+const onVercel = typeof CODE_LOUNGE_VERCEL !== 'undefined' && CODE_LOUNGE_VERCEL;
+if (onVercel && location.pathname === '/') {
+  history.replaceState(null, '', '/' + crypto.randomUUID());
+}
 const roomId = decodeURIComponent(location.pathname.split('/')[1]);
-const socket = window.io();
+const socket = io(onVercel ? { path: '/api/lounge', transports: ['websocket'], addTrailingSlash: false } : {});
 const doc = new Y.Doc();
 const source = doc.getText('source');
 const settings = doc.getMap('settings');
@@ -29,6 +34,9 @@ let joined = false;
 let ready = false;
 let applying = false;
 let noticeTimer;
+let membershipVersion = 0;
+let joiningMessages = [];
+const messageIds = new Set();
 
 const editor = CodeMirror.fromTextArea(byId('source'), {
   lineNumbers: true,
@@ -71,6 +79,7 @@ function renderLanguage() {
 
 function joinRoom() {
   byId('join-status').textContent = 'Joining room…';
+  joiningMessages = [];
   socket.timeout(5000).emit('room:join', { id: roomId, name }, (error, response) => {
     if (!socket.connected) return;
     if (error || response?.error) {
@@ -81,7 +90,9 @@ function joinRoom() {
     Y.applyUpdate(doc, new Uint8Array(response.update), remoteOrigin);
     if (joined) socket.emit('document:update', Y.encodeStateAsUpdate(doc));
     byId('messages').replaceChildren();
-    response.messages.forEach(appendMessage);
+    messageIds.clear();
+    [...response.messages, ...joiningMessages].forEach(appendMessage);
+    joiningMessages = [];
     joined = true;
     setReady(true);
     byId('welcome').hidden = true;
@@ -92,6 +103,7 @@ function joinRoom() {
 }
 
 socket.on('connect', () => {
+  membershipVersion = 0;
   setReady(false);
   if (name) joinRoom();
 });
@@ -100,7 +112,9 @@ socket.on('disconnect', () => {
   if (!joined && name) byId('join-status').textContent = 'Waiting for the connection…';
 });
 socket.on('document:update', update => Y.applyUpdate(doc, new Uint8Array(update), remoteOrigin));
-socket.on('members', members => {
+socket.on('members', (members, version) => {
+  if (version <= membershipVersion) return;
+  membershipVersion = version;
   byId('member-count').textContent = members.length;
   byId('members').replaceChildren(...members.map(member => {
     const item = document.createElement('li');
@@ -108,10 +122,16 @@ socket.on('members', members => {
     return item;
   }));
 });
-socket.on('chat:message', appendMessage);
+socket.on('chat:message', message => {
+  if (ready) appendMessage(message);
+  else if (joiningMessages.length < 100) joiningMessages.push(message);
+});
 
 function appendMessage(message) {
+  if (messageIds.has(message.id)) return;
+  messageIds.add(message.id);
   const article = document.createElement('article');
+  article.dataset.messageId = message.id;
   const author = document.createElement('strong');
   const body = document.createElement('p');
   author.textContent = message.name;
@@ -119,7 +139,10 @@ function appendMessage(message) {
   article.append(author, body);
   const messages = byId('messages');
   messages.append(article);
-  if (messages.children.length > 100) messages.firstElementChild.remove();
+  if (messages.children.length > 100) {
+    messageIds.delete(messages.firstElementChild.dataset.messageId);
+    messages.firstElementChild.remove();
+  }
   messages.scrollTop = messages.scrollHeight;
 }
 

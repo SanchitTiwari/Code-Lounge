@@ -37,3 +37,24 @@ If the Mac’s IP changes, rerun the same command with the new IP. The local CA 
 Room data is held in server memory. It is cleared when the server restarts or after 24 hours with no participants. Anyone with the link can join, so share it with the people you want in the room.
 
 Built with Node.js, Express, Socket.IO, Yjs, CodeMirror, and WebRTC.
+
+## Deploy to Vercel
+
+1. Import the repository into Vercel and choose `main` as the production branch.
+   The repository's `vercel.json` sets the install command, build command, and output directory.
+2. In the Vercel project, provision and connect a Redis database, such as Upstash Redis
+   from the Marketplace. Set `REDIS_URL` to its TCP connection URL (`rediss://…`) for
+   each deployment environment you use. Keep the URL in the project's environment variables.
+3. Deploy, then open the HTTPS URL in two browsers. Join both using the same
+   invite link. Try editing and chatting in both directions, reconnect one browser,
+   and join a call from two devices.
+
+The Vercel deployment serves the UI from `dist` and uses the WebSocket-only
+`/api/lounge` endpoint. Redis stores the shared document, recent chat, and room
+membership. Room state expires after 24 hours of inactivity. Socket.IO uses Redis
+pub/sub to deliver events across instances. If Vercel closes a connection at its
+duration limit, the editor rejoins automatically and restores room state. Rejoin
+the call manually if the connection dropped during a call.
+
+To exercise the distributed room flow locally, run `TEST_REDIS_URL=redis://127.0.0.1:6379 npm test`
+with a local Redis instance. The test starts two copies of the Vercel function.

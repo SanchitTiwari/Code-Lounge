@@ -11,21 +11,28 @@
     "predev": "npm run build",
     "test": "node --test",
     "prestart:lan": "npm run build",
-    "start:lan": "node scripts/start-lan.js"
+    "start:lan": "node scripts/start-lan.js",
+    "build:vercel": "node scripts/build-vercel.js"
   },
   "author": "Sanchit Tiwari",
   "license": "ISC",
   "dependencies": {
+    "@socket.io/redis-adapter": "^8.3.0",
     "codemirror": "^5.65.21",
     "esbuild": "^0.28.2",
     "express": "^4.22.3",
+    "ioredis": "^6.1.1",
     "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4",
     "yjs": "^13.6.33"
   },
   "engines": {
     "node": ">=22"
   },
-  "devDependencies": {
-    "socket.io-client": "^4.8.4"
+  "overrides": {
+    "proxy-addr": "2.0.8",
+    "engine.io-client": {
+      "ws": "8.23.1"
+    }
   }
 }
