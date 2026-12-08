@@ -1,24 +1,31 @@
 {
-  "name": "code-xerox",
+  "name": "code-lounge",
   "version": "1.0.0",
   "description": "A collaborative code-editor",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node --watch src/server.js",
+    "build": "esbuild public/js/client.js --bundle --minify --target=es2022 --outdir=public/build",
+    "prestart": "npm run build",
+    "predev": "npm run build",
+    "test": "node --test",
+    "prestart:lan": "npm run build",
+    "start:lan": "node scripts/start-lan.js"
   },
   "author": "Sanchit Tiwari",
   "license": "ISC",
   "dependencies": {
-    "@socket.io/redis-adapter": "^7.0.0",
-    "express": "^4.17.1",
-    "peer": "^0.6.1",
-    "redis": "^3.1.2",
-    "socket.io": "^4.3.1",
-    "uuid": "^8.3.2"
+    "codemirror": "^5.65.21",
+    "esbuild": "^0.28.2",
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4",
+    "yjs": "^13.6.33"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "devDependencies": {
-    "nodemon": "^2.0.14"
+    "socket.io-client": "^4.8.4"
   }
 }

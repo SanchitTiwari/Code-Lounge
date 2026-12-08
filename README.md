@@ -1,58 +1,39 @@
+# Code Lounge
 
+Code Lounge is a browser-based workspace for pair programming. Share a room link, edit the same file together, and use room chat or a video call to talk through changes.
 
-### Built With
+## Run locally
 
-Major frameworks/libraries used to bootstrap your project.
+Requires Node.js 22 or newer and npm.
 
-1) HTML
-2) CSS 
-3) JavaScript
-4) NodeJs
-5) Express.js
-6) Socket.io
-7) Peerjs
-8) Uuid
+```sh
+npm ci
+npm start
+```
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+Open **http://localhost:3000**, enter a display name, and use **Copy invite** to open the same room in a second tab or browser. The root URL creates a new room each time. Set `PORT` to override the default.
 
+`npm run dev` builds the browser bundle and watches the server for changes. Run `npm run build` again after changing the browser JavaScript.
 
+## Call from a phone on the same Wi-Fi
 
-<!-- GETTING STARTED -->
-## Getting Started
+1. Stop the HTTP server with **Ctrl+C**. On your Mac, get the Wi-Fi IP address from **System Settings → Wi-Fi → Details → TCP/IP**.
+2. With OpenSSL available, run `npm run start:lan -- YOUR_MAC_IP`. For example, run `npm run start:lan -- 192.168.1.42` if that is your Mac’s address.
+3. Install and trust the generated local certificate, `.local-tls/code-lounge-ca.cer`, on both devices. Keep the private keys in `.local-tls` on the Mac.
+   - **Mac** — Import the certificate into Keychain Access and set its SSL trust to **Always Trust**. [Apple instructions](https://support.apple.com/guide/keychain-access/kyca11871/mac)
+   - **iPhone** — Transfer the certificate to the iPhone, install the profile in Settings, then enable full trust for **Code Lounge Local CA** under **Settings → General → About → Certificate Trust Settings**. [Apple instructions](https://support.apple.com/en-us/102390)
+   - **Android** — Transfer the certificate and use Android’s **Install a certificate** settings to install it as a **CA certificate**. The menu location varies by device. [Android instructions](https://support.google.com/pixelphone/answer/2844832)
+4. Open the **HTTPS** address printed in the terminal on your Mac. Join, copy the invite link, and open that exact link on the phone. Then select **Join call** on both devices and allow camera and microphone access.
 
-Follow thses steps to run the code on your local host.
-To get a local copy up and running follow these simple example steps.
+If the Mac’s IP changes, rerun the same command with the new IP. The local CA is reused. You can remove the CA from both devices’ trust stores when you finish testing.
 
-### Prerequisites
+## Try it
 
-This is an example of how to list things you need to use the software and how to install them.
-* npm
-  ```sh
-  npm install npm@latest -g
-  ```
+- Type or paste in either tab. Concurrent edits merge through Yjs, and people who join later receive the current document.
+- Change the shared language to update syntax highlighting in both tabs. Use **Download** to export the file with the matching extension.
+- Send a chat message and watch the participant list update as tabs join and leave.
+- Select **Join call** and grant camera and microphone access. Calls use WebRTC and require localhost or HTTPS. The default STUN configuration supports direct connections. Networks that block direct connections may require a TURN relay.
 
-### Installation
+Room data is held in server memory. It is cleared when the server restarts or after 24 hours with no participants. Anyone with the link can join, so share it with the people you want in the room.
 
-1. Clone the repo
-   ```sh
-   gh repo clone https://github.com/SanchitTiwari/Code-Lounge
-   ```
-2. Install NPM packages
-   ```sh
-   npm install
-   ```
-4. Open the terminal in the root folder and run the command 
-   ```sh
-   npm run dev
-   ```
-
-#### Open in the http://localhost:3000 to open the instance of the app and copy the link in the other tab to see the app working
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
-
-
-
-
-
-
+Built with Node.js, Express, Socket.IO, Yjs, CodeMirror, and WebRTC.

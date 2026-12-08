@@ -1,178 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <!-- Required meta tags -->
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-    <!-- Bootstrap CSS -->
-    <!-- <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-BmbxuPwQa2lc/FVzBcNJ7UAyJxM6wuqIj61tLrc4wSX0szH/Ev+nYRRuWlolflfl"
-      crossorigin="anonymous"
-    /> -->
-
-    <!-- Socket.io -->
-    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
-
-    <!-- Codemirror CDN -->
-     <!-- CodeMirror Stylesheet -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/codemirror.min.css">
-
-<!-- CodeMirror Theme (Choose one or customize) -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/theme/dracula.min.css">
-
-<!-- CodeMirror Scripts -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/codemirror.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/mode/clike/clike.min.js"></script> <!-- Java language mode -->
-
-<!-- Optional: CodeMirror Add-ons (Include as needed) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/edit/matchbrackets.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/selection/active-line.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/addon/edit/closebrackets.js"></script>
-
-<!-- Optional: CodeMirror Keymap (Include as needed) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/6.65.7/keymap/sublime.js"></script>
-
-
-    <!-- peerjs -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/0.3.8/peer.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/0.3.8/peer.min.js"></script>
-
-
-
-    <!-- font Awesome Icons.. -->
-    <script src="https://kit.fontawesome.com/c939d0e917.js"></script>
-    
-
-    <!-- Google fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=PT+Serif&family=Roboto+Mono:wght@300&family=Rubik&display=swap" rel="stylesheet">
-
-    <!-- CSS sheet -->
-    <link rel="stylesheet" href="public/css/style.css" />
-    <link rel="icon" href="public/img/favicon.ico" />
-    <title>Code-Lounge</title>
-  </head>
-
-  <body>
-    <div id="logoContainer">
-      <img src="public/img/logo.png" alt="logo">
-  </div>
-
-    <!-- register page -->
-
-     <div class="register-page" id="registerPage" >
-
-        <div class="glass-container" id="glass">
-          
-          <div class="register-flex-1">
-             <h1>Code-Lounge</h1>
-          </div>
-           <div >
-               <input type="text" class="form-control" id="handle" placeholder="Your Nickname" />
-            </div>
-            <button type="button" id="register">Register</button>
-        </div>
-
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <title>Code Lounge — Collaborative editor</title>
+  <link rel="stylesheet" href="/public/build/client.css">
+  <link rel="stylesheet" href="/public/css/style.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/public/build/client.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand" aria-label="Code Lounge, new room"><span class="mark" aria-hidden="true">&gt;_</span> Code Lounge</a>
+    <div class="actions">
+      <span id="connection" class="status" role="status">Connecting</span>
+      <button id="invite" type="button">Copy invite</button>
     </div>
+  </header>
 
-    <!-- Editor page -->
-    <div id="editor-block" style="display: none;">
-
-      <!-- logo text -->
-       <div class="editor-flex-1">
-             <h1>Code-Lounge</h1>
-          </div>
-
-          <!-- user-card -->
-           <div class="card">
-               <ul class="list-group list-group-flush" id="editors">
-               </ul>
-         </div> 
-
-         <div class="editor-chat">
-        
-        <!-- text ediotr -->
-          <div id="editor">
-            <textarea id="textarea" class="form-control"  rows="3"></textarea>
-
-          </div> 
-           <div class="main__right">
-          <div class="main__chat_window">
-              <div class="messages">
-
-              </div>
-          </div>
-          <div class="main__message_container">
-            <input id="chat_message" type="text" autocomplete="off" placeholder="Type message here...">
-            <div id="send" class="send__button">
-              <i class="fab fa-telegram-plane" aria-hidden="true"></i>
-            </div>
-          </div>
+  <main>
+    <section id="welcome" class="welcome">
+      <div>
+        <h1>Code together<br>in real time.</h1>
+        <p>Share a live editor, chat through changes, or start a call when it’s easier to talk.</p>
       </div>
+      <form id="join" class="panel join">
+        <h2>Join the room</h2>
+        <label for="handle">Display name</label>
+        <input id="handle" name="handle" maxlength="32" autocomplete="nickname" placeholder="e.g. Sanchit" required>
+        <button class="primary">Join workspace</button>
+        <p id="join-status" role="status"></p>
+      </form>
+    </section>
 
-      </div>
-          
-      
-      <div class="main">  
-      <div class="main__left">
-        <div class="videos__group">
-          <div id="video-grid">
-
+    <section id="workspace" class="workspace" aria-label="Workspace" hidden>
+      <section class="panel editor">
+        <header class="panel-bar">
+          <h2 id="filename">scratch.js</h2>
+          <div class="actions">
+            <label class="sr-only" for="language">Language</label>
+            <select id="language">
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+              <option value="java">Java</option>
+              <option value="c">C</option>
+              <option value="text">Plain text</option>
+            </select>
+            <button id="download" type="button">Download</button>
           </div>
-        </div>
-        <div class="options">
-          <div class="options__left">
-            <div id="stopVideo" class="options__button">
-              <i class="fa fa-video-camera"></i>
+        </header>
+        <textarea id="source" aria-label="Shared code"></textarea>
+      </section>
+
+      <aside class="sidebar" aria-label="Room activity">
+        <section class="panel room">
+          <header class="panel-bar"><h2>In this room</h2><span id="member-count"></span></header>
+          <ul id="members"></ul>
+          <div class="call">
+            <div class="actions">
+              <button id="call" type="button">Join call</button>
+              <button id="mic" type="button" hidden>Mute mic</button>
+              <button id="camera" type="button" hidden>Turn camera off</button>
             </div>
-            <div id="muteButton" class="options__button">
-              <i class="fa fa-microphone"></i>
-            </div>
-            <div class="options__right">
-              <div id="inviteButton" class="options__button">
-                <i class="fas fa-copy"></i>
-              </div>
-            </div>
+            <p id="call-status" role="status"></p>
+            <div id="videos"></div>
           </div>
-        </div>
-      </div>
-     
-     </div>
-            <!-- <script>
-              var Codeeditor = CodeMirror.fromTextArea(document.getElementById("textarea"), {
-              styleActiveLine: true,
-              lineNumbers: true,
-              matchBrackets: true
-          }); -->
-            <!-- </script> -->
-      </div>
-        
-
-    </div>
-    <!-- Optional JavaScript; choose one of the two! -->
-
-    <!-- Option 1: Bootstrap Bundle with Popper -->
-    <!-- <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-b5kHyXgcpbZJO/tY9Ul7kGkf1S0CWuKcCD38l8YkeH8z8QjE0GmW1gYU5S9FOnJ0"
-      crossorigin="anonymous"
-    ></script> -->
-
-    <script src="public/js/client.js"></script>
-    <script src="public/js/fastdiff.js"></script>
-
-     
-
-    <!-- Option 2: Separate Popper and Bootstrap JS -->
-    <!--
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.6.0/dist/umd/popper.min.js" integrity="sha384-KsvD1yqQ1/1+IA7gi3P0tyJcT3vR+NdBTt13hSJ2lnve8agRGXTTyNaBYmCR/Nwi" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta2/dist/js/bootstrap.min.js" integrity="sha384-nsg8ua9HAw1y0W1btsyWgBklPnCUAFLuTMS2G72MMONqmOymq585AcH49TLBQObG" crossorigin="anonymous"></script>
-    -->
-    
-  </body>
+        </section>
+        <section class="panel chat">
+          <header class="panel-bar"><h2>Room chat</h2></header>
+          <div id="messages" role="log" aria-label="Chat messages"></div>
+          <form id="chat" class="chat-form">
+            <input id="message" aria-label="Message" maxlength="1000" autocomplete="off" placeholder="Write a message…" required>
+            <button class="primary">Send</button>
+          </form>
+        </section>
+      </aside>
+    </section>
+  </main>
+  <div id="notice" role="status"></div>
+</body>
 </html>
-
